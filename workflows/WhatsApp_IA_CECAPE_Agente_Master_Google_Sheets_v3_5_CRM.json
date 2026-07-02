@@ -1,5 +1,5 @@
 {
-  "name": "WhatsApp IA CECAPE - Agente Master Google Sheets v3.5.1 CRM",
+  "name": "WhatsApp IA CECAPE - Agente Master Google Sheets v3.5.2 CRM",
   "nodes": [
     {
       "parameters": {
@@ -840,6 +840,17 @@
             "id_mensagem"
           ],
           "schema": [
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            },
             {
               "id": "id_mensagem",
               "displayName": "id_mensagem",
@@ -1971,6 +1982,17 @@
           ],
           "schema": [
             {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            },
+            {
               "id": "id_mensagem",
               "displayName": "id_mensagem",
               "required": false,
@@ -2114,6 +2136,17 @@
           ],
           "schema": [
             {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            },
+            {
               "id": "id_mensagem",
               "displayName": "id_mensagem",
               "required": false,
@@ -2220,7 +2253,7 @@
         "color": 4
       },
       "id": "b9fc54eb-fee4-4349-a699-55bbc98a33bf",
-      "name": "LEIA - CRM v3.5.1",
+      "name": "LEIA - CRM v3.5.2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
