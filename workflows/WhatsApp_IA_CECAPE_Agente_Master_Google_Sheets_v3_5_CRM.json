@@ -1,5 +1,5 @@
 {
-  "name": "WhatsApp IA CECAPE - Agente Master Google Sheets v3.5.3 CRM",
+  "name": "WhatsApp IA CECAPE - Agente Master Google Sheets v3.5.4 CRM",
   "nodes": [
     {
       "parameters": {
@@ -709,7 +709,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ (() => {\n  const bruta = String($json.resposta || '');\n  const temLink = /https?:\\/\\//i.test(bruta);\n  let texto = bruta\n    .replace(/https?:\\/\\/\\S+/gi, '')\n    .replace(/[*_#`~]/g, '')\n    .replace(/[\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{27BF}\\u{2190}-\\u{21FF}\\u{FE0F}\\u{200D}]/gu, '')\n    .replace(/[ \\t]{2,}/g, ' ')\n    .trim();\n  if (temLink) texto += ' O link eu estou te enviando por escrito, logo abaixo.';\n  if (!texto) texto = 'Desculpe, não consegui gerar esta resposta em áudio. Pode tentar novamente?';\n  return JSON.stringify({\n    model: 'gpt-4o-mini-tts',\n    voice: 'nova',\n    instructions: 'Fale em português brasileiro, com tom cordial, natural e profissional, como uma atendente simpática de um centro de formação de professores.',\n    input: texto.slice(0, 4000),\n    response_format: 'mp3'\n  });\n})() }}",
+        "jsonBody": "={{ (() => {\n  const bruta = String($json.resposta || '');\n  const temLink = /https?:\\/\\//i.test(bruta);\n  let texto = bruta\n    .replace(/https?:\\/\\/\\S+/gi, '')\n    .replace(/[*_#`~]/g, '')\n    .replace(/[\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{27BF}\\u{2190}-\\u{21FF}\\u{FE0F}\\u{200D}]/gu, '')\n    .replace(/[ \\t]{2,}/g, ' ')\n    .trim();\n  if (temLink) texto += ' Os links desta resposta eu posso te mandar por escrito: é só me pedir aqui no chat.';\n  if (!texto) texto = 'Desculpe, não consegui gerar esta resposta em áudio. Pode tentar novamente?';\n  return JSON.stringify({\n    model: 'gpt-4o-mini-tts',\n    voice: 'nova',\n    instructions: 'Fale em português brasileiro, com tom cordial, natural e profissional, como uma atendente simpática de um centro de formação de professores.',\n    input: texto.slice(0, 4000),\n    response_format: 'mp3'\n  });\n})() }}",
         "options": {
           "response": {
             "response": {
@@ -1605,7 +1605,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// O node anterior (WhatsApp - Enviar resposta) substitui o $json\n// pelo retorno da API do WhatsApp, perdendo userMessage, categoria, etc.\n// Aqui restauramos os dados originais que estavam disponíveis antes do envio.\n\nconst original = $('Switch - Formato de resposta').first().json;\n\nreturn [{\n  json: {\n    ...original\n  }\n}];"
+        "jsCode": "// O node anterior substitui o $json pelo retorno da API do WhatsApp,\n// perdendo userMessage, categoria, etc. Restauramos os dados originais\n// lendo o nó \"Wait - Anti-spam 2s\" (saída única, executa em todos os\n// caminhos). NUNCA ler \"Switch - Formato de resposta\" aqui: em nós de\n// múltiplas saídas, $('...').first() só enxerga a primeira saída e\n// quebra quando a resposta sai pela saída de texto (fallback).\nconst original = $('Wait - Anti-spam 2s').first().json;\n\n// Se o TTS falhou e a resposta caiu no fallback de texto, registra isso\n// para o CRM logar o formato correto (\"texto (fallback TTS)\").\nlet ttsFalhou = false;\ntry {\n  ttsFalhou = $('Fallback TTS - Enviar texto').first().json.ttsFalhou === true;\n} catch (e) { /* fallback não executou nesta execução */ }\n\nreturn [{ json: { ...original, ttsFalhou } }];\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1614,7 +1614,8 @@
         3504
       ],
       "id": "e0bfb019-c717-4e57-9852-d9ae4a492e5d",
-      "name": "Restaurar dados após enviar resposta"
+      "name": "Restaurar dados após enviar resposta",
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -1696,7 +1697,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// O nó de TTS devolve apenas o binário do áudio; aqui restauramos os dados\n// (to, phoneNumberId, resposta etc.) que estavam no item antes do TTS,\n// mantendo o binário para o envio via WhatsApp.\nconst original = $('Switch - Formato de resposta').first().json;\nconst binario = $input.first().binary;\nif (!binario?.data) throw new Error('TTS não retornou áudio.');\nreturn [{ json: { ...original }, binary: binario }];\n"
+        "jsCode": "// O nó de TTS devolve apenas o binário do áudio; aqui restauramos os dados\n// (to, phoneNumberId, resposta etc.) que estavam no item antes do TTS,\n// mantendo o binário para o envio via WhatsApp.\nconst original = $('Wait - Anti-spam 2s').first().json;\nconst binario = $input.first().binary;\nif (!binario?.data) throw new Error('TTS não retornou áudio.');\nreturn [{ json: { ...original }, binary: binario }];\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1709,53 +1710,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Após enviar o áudio, restaura os dados originais para decidir se também\n// enviamos a versão em texto (necessário quando a resposta contém links,\n// que não fazem sentido falados em áudio).\nconst original = $('Switch - Formato de resposta').first().json;\nreturn [{ json: { ...original } }];\n"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        3072,
-        3088
-      ],
-      "id": "e1eaed80-30d5-45d4-aed0-9cb5f51da0db",
-      "name": "Preparar texto pós-áudio"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": false,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "8911c9ec-01d8-45b3-8bd3-4e04abf4b6f7",
-              "leftValue": "={{ $json.resposta }}",
-              "rightValue": "http",
-              "operator": {
-                "type": "string",
-                "operation": "contains"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        3296,
-        3088
-      ],
-      "id": "6b11b6d5-e040-4ed0-ad30-20315ebd3560",
-      "name": "IF - Resposta tem link?"
-    },
-    {
-      "parameters": {
-        "jsCode": "// Se a geração do áudio (TTS) falhar por qualquer motivo, garante que o\n// usuário receba a resposta em texto em vez de ficar sem retorno.\nconst original = $('Switch - Formato de resposta').first().json;\nreturn [{ json: { ...original, respostaDeveSerAudio: false, ttsFalhou: true } }];\n"
+        "jsCode": "// Se a geração do áudio (TTS) falhar por qualquer motivo, garante que o\n// usuário receba a resposta em texto em vez de ficar sem retorno.\nconst original = $('Wait - Anti-spam 2s').first().json;\nreturn [{ json: { ...original, respostaDeveSerAudio: false, ttsFalhou: true } }];\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1798,7 +1753,7 @@
     },
     {
       "parameters": {
-        "operation": "appendOrUpdate",
+        "operation": "append",
         "documentId": {
           "__rl": true,
           "value": "1NDC8stBwdhc0yUNZNWNiEKHTrDEq5chQqIRP0WAc2RQ",
@@ -1821,9 +1776,7 @@
             "mensagem_recebida": "={{ $json.mensagem_recebida }}",
             "status": "={{ $json.status }}"
           },
-          "matchingColumns": [
-            "id_mensagem"
-          ],
+          "matchingColumns": [],
           "schema": [],
           "attemptToConvertTypes": false,
           "convertFieldsToString": true
@@ -1923,13 +1876,13 @@
     },
     {
       "parameters": {
-        "content": "## CRM v3.5 - Controle de mensagens\n\n**Como funciona:**\n1. **Entrada**: toda mensagem recebida é registrada IMEDIATAMENTE na aba LOG_ATENDIMENTOS com status **Recebida** (antes de IA/mídia/envio).\n2. **Resposta**: após o envio, a MESMA linha (match por `id_mensagem`) é atualizada com resposta, categoria, tempos e status **Respondida**.\n3. **Erro**: falhas nos nós críticos atualizam a linha para status **Erro**, com o nó de origem e o motivo.\n\n**Leitura gerencial:**\n- status = Recebida → solicitação pendente/sem resposta (acompanhar!)\n- status = Erro → intervenção da equipe\n- encaminhamento_humano = Sim → atender manualmente\n\n**Antes de ativar:** execute `scripts/setup_crm_planilha.gs` na planilha para criar as colunas novas (id_mensagem, timestamps, formato, tempo de resposta) e o DASHBOARD_CRM.\n\n**⚠️ IMPORTANTE ao importar:** o v3.4 e o v3.5.x usam o MESMO path de webhook (`whatsapp-cecape-prod`). Desative/exclua as versões anteriores antes de ativar esta, senão as mensagens continuam caindo no fluxo antigo.\n\n**Alerta de falha de gravação:** se a planilha não puder ser gravada (coluna faltando, credencial), o administrador recebe o erro exato no WhatsApp.",
+        "content": "## CRM v3.5 - Controle de mensagens\n\n**Como funciona:**\n1. **Entrada**: toda mensagem recebida é registrada IMEDIATAMENTE na aba LOG_ATENDIMENTOS com status **Recebida** (antes de IA/mídia/envio).\n2. **Resposta**: após o envio, a MESMA linha (match por `id_mensagem`) é atualizada com resposta, categoria, tempos e status **Respondida**.\n3. **Erro**: falhas nos nós críticos atualizam a linha para status **Erro**, com o nó de origem e o motivo.\n\n**Leitura gerencial:**\n- status = Recebida → solicitação pendente/sem resposta (acompanhar!)\n- status = Erro → intervenção da equipe\n- encaminhamento_humano = Sim → atender manualmente\n\n**Antes de ativar:** execute `scripts/setup_crm_planilha.gs` na planilha para criar as colunas novas (id_mensagem, timestamps, formato, tempo de resposta) e o DASHBOARD_CRM.\n\n**⚠️ IMPORTANTE ao importar:** o v3.4 e o v3.5.x usam o MESMO path de webhook (`whatsapp-cecape-prod`). Desative/exclua as versões anteriores antes de ativar esta, senão as mensagens continuam caindo no fluxo antigo.\n\n**Alerta de falha de gravação:** se a planilha não puder ser gravada (coluna faltando, credencial), o administrador recebe o erro exato no WhatsApp.\n\n**v3.5.4:** resposta a áudio agora é SOMENTE áudio (sem texto complementar); correção do erro 'Cannot read properties of undefined' no Restaurar dados (leitura do Switch multi-saída); entrada do CRM em append puro.",
         "height": 620,
         "width": 420,
         "color": 4
       },
       "id": "b9fc54eb-fee4-4349-a699-55bbc98a33bf",
-      "name": "LEIA - CRM v3.5.3",
+      "name": "LEIA - CRM v3.5.4",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -2286,7 +2239,7 @@
       "main": [
         [
           {
-            "node": "Preparar texto pós-áudio",
+            "node": "Restaurar dados após enviar resposta",
             "type": "main",
             "index": 0
           }
@@ -2711,6 +2664,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "CRM - Preparar registro de erro",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -2883,35 +2843,6 @@
         [
           {
             "node": "WhatsApp - Enviar áudio",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Preparar texto pós-áudio": {
-      "main": [
-        [
-          {
-            "node": "IF - Resposta tem link?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "IF - Resposta tem link?": {
-      "main": [
-        [
-          {
-            "node": "WhatsApp - Enviar resposta",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Restaurar dados após enviar resposta",
             "type": "main",
             "index": 0
           }
