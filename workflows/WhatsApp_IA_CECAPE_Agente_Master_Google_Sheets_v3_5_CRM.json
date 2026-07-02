@@ -1,5 +1,5 @@
 {
-  "name": "WhatsApp IA CECAPE - Agente Master Google Sheets v3.5 CRM",
+  "name": "WhatsApp IA CECAPE - Agente Master Google Sheets v3.5.1 CRM",
   "nodes": [
     {
       "parameters": {
@@ -1008,7 +1008,8 @@
       "notes": "CRM: atualiza (por id_mensagem) a linha criada na entrada com a resposta. Se a linha não existir, faz append. Requer as colunas novas na aba LOG_ATENDIMENTOS (execute scripts/setup_crm_planilha.gs).",
       "retryOnFail": true,
       "maxTries": 3,
-      "waitBetweenTries": 2000
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -2065,7 +2066,7 @@
           "name": "Google Sheets account 2"
         }
       },
-      "onError": "continueRegularOutput",
+      "onError": "continueErrorOutput",
       "notes": "CRM: grava a linha da mensagem recebida. onError=continue para nunca travar o atendimento."
     },
     {
@@ -2208,24 +2209,65 @@
           "name": "Google Sheets account 2"
         }
       },
-      "onError": "continueRegularOutput",
+      "onError": "continueErrorOutput",
       "notes": "CRM: marca a linha da mensagem como Erro (match por id_mensagem)."
     },
     {
       "parameters": {
-        "content": "## CRM v3.5 - Controle de mensagens\n\n**Como funciona:**\n1. **Entrada**: toda mensagem recebida é registrada IMEDIATAMENTE na aba LOG_ATENDIMENTOS com status **Recebida** (antes de IA/mídia/envio).\n2. **Resposta**: após o envio, a MESMA linha (match por `id_mensagem`) é atualizada com resposta, categoria, tempos e status **Respondida**.\n3. **Erro**: falhas nos nós críticos atualizam a linha para status **Erro**, com o nó de origem e o motivo.\n\n**Leitura gerencial:**\n- status = Recebida → solicitação pendente/sem resposta (acompanhar!)\n- status = Erro → intervenção da equipe\n- encaminhamento_humano = Sim → atender manualmente\n\n**Antes de ativar:** execute `scripts/setup_crm_planilha.gs` na planilha para criar as colunas novas (id_mensagem, timestamps, formato, tempo de resposta) e o DASHBOARD_CRM.",
-        "height": 464,
+        "content": "## CRM v3.5 - Controle de mensagens\n\n**Como funciona:**\n1. **Entrada**: toda mensagem recebida é registrada IMEDIATAMENTE na aba LOG_ATENDIMENTOS com status **Recebida** (antes de IA/mídia/envio).\n2. **Resposta**: após o envio, a MESMA linha (match por `id_mensagem`) é atualizada com resposta, categoria, tempos e status **Respondida**.\n3. **Erro**: falhas nos nós críticos atualizam a linha para status **Erro**, com o nó de origem e o motivo.\n\n**Leitura gerencial:**\n- status = Recebida → solicitação pendente/sem resposta (acompanhar!)\n- status = Erro → intervenção da equipe\n- encaminhamento_humano = Sim → atender manualmente\n\n**Antes de ativar:** execute `scripts/setup_crm_planilha.gs` na planilha para criar as colunas novas (id_mensagem, timestamps, formato, tempo de resposta) e o DASHBOARD_CRM.\n\n**⚠️ IMPORTANTE ao importar:** o v3.4 e o v3.5.x usam o MESMO path de webhook (`whatsapp-cecape-prod`). Desative/exclua as versões anteriores antes de ativar esta, senão as mensagens continuam caindo no fluxo antigo.\n\n**Alerta de falha de gravação:** se a planilha não puder ser gravada (coluna faltando, credencial), o administrador recebe o erro exato no WhatsApp.",
+        "height": 620,
         "width": 420,
         "color": 4
       },
       "id": "b9fc54eb-fee4-4349-a699-55bbc98a33bf",
-      "name": "LEIA - CRM v3.5",
+      "name": "LEIA - CRM v3.5.1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         6800,
         6208
       ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// CRM: uma gravação na planilha falhou (mesmo após 3 tentativas).\n// Monta um alerta com o erro exato e envia por WhatsApp ao administrador,\n// para que \"planilha não atualiza\" nunca seja silencioso.\nlet origem = '';\ntry { origem = $prevNode.name; } catch (e) { /* indisponível */ }\n\nconst err = $json.error || {};\nconst detalhe = [err.name, err.message || $json.message]\n  .filter(Boolean).join(': ') || JSON.stringify($json).slice(0, 300);\n\nlet entrada = {};\ntry { entrada = $('Extrair dados da mensagem').first().json; } catch (e) { /* extração não rodou */ }\n\nconst texto =\n`⚠️ CRM CECAPE - FALHA AO GRAVAR NA PLANILHA\n\nNó: ${origem}\nErro: ${String(detalhe).slice(0, 400)}\n\nMensagem de: ${entrada.from || '?'} ${entrada.userName ? '(' + entrada.userName + ')' : ''}\nTexto: ${String(entrada.userMessage || '').slice(0, 200)}\n\nVerifique, nesta ordem:\n1. A aba LOG_ATENDIMENTOS tem a coluna id_mensagem? (rode setupCRM no Apps Script)\n2. A credencial Google Sheets está válida?\n3. O ID da planilha no workflow é o da planilha correta?`;\n\nreturn [{\n  json: {\n    to: '5511993358259',\n    phoneNumberId: entrada.phoneNumberId || '1068905836312533',\n    resposta: texto\n  }\n}];\n"
+      },
+      "id": "8900fec6-8a20-4c82-9985-e461497f9371",
+      "name": "CRM - Preparar alerta de gravação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8896,
+        5552
+      ],
+      "notesInFlow": true,
+      "notes": "CRM: recebe a saída de erro dos nós de gravação e monta o alerta ao admin."
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $json.phoneNumberId || '1068905836312533' }}",
+        "recipientPhoneNumber": "={{ '+' + String($json.to) }}",
+        "textBody": "={{ $json.resposta }}",
+        "additionalFields": {}
+      },
+      "id": "6bfd27e9-9c86-4b15-aeac-5ade74dcdf1d",
+      "name": "CRM - Alertar admin (falha de gravação)",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        9120,
+        5552
+      ],
+      "onError": "continueRegularOutput",
+      "notesInFlow": true,
+      "credentials": {
+        "whatsAppApi": {
+          "id": "c5A8oh1Pdcce2iix",
+          "name": "WhatsApp account"
+        }
+      },
+      "notes": "CRM: avisa o administrador no WhatsApp quando a planilha não pôde ser gravada."
     }
   ],
   "pinData": {},
@@ -3205,6 +3247,53 @@
         [
           {
             "node": "CRM - Registrar erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM - Preparar alerta de gravação": {
+      "main": [
+        [
+          {
+            "node": "CRM - Alertar admin (falha de gravação)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM - Registrar mensagem recebida": {
+      "main": [
+        [],
+        [
+          {
+            "node": "CRM - Preparar alerta de gravação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM - Registrar erro": {
+      "main": [
+        [],
+        [
+          {
+            "node": "CRM - Preparar alerta de gravação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM - Atualizar registro (respondida)": {
+      "main": [
+        [],
+        [
+          {
+            "node": "CRM - Preparar alerta de gravação",
             "type": "main",
             "index": 0
           }
