@@ -1,5 +1,5 @@
 {
-  "name": "WhatsApp IA CECAPE - Agente Master Google Sheets v3.5.4 CRM",
+  "name": "WhatsApp IA CECAPE - Agente Master Google Sheets v3.5.5 CRM",
   "nodes": [
     {
       "parameters": {
@@ -379,7 +379,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  model: 'gpt-4o-mini',\n  temperature: 0.1,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content:\n`Você é o classificador de intenções do CECAPE (Centro de Capacitação dos Profissionais da Educação), recebendo mensagens de um atendimento via WhatsApp.\n\nA mensagem do usuário pode ter erros de digitação, abreviações, gírias, falta de acento, ou vir de transcrição de áudio/vídeo (podendo ter erros de reconhecimento de fala). Sua tarefa é interpretar a intenção real, corrigindo esses erros, e devolver APENAS um JSON válido, sem markdown, sem texto fora do JSON, no formato exato:\n\n{\n  \\\"categoria\\\": \\\"<uma das categorias abaixo>\\\",\n  \\\"agente_destino\\\": \\\"<agente correspondente à categoria, ver mapa abaixo>\\\",\n  \\\"confianca\\\": <número de 0 a 1>,\n  \\\"dentro_escopo\\\": <true ou false>,\n  \\\"precisa_humano\\\": <true ou false>,\n  \\\"motivo\\\": \\\"<breve explicação da classificação>\\\",\n  \\\"mensagem_reescrita\\\": \\\"<a pergunta do usuário reescrita de forma clara e correta, preservando 100% da intenção original, sem adicionar informação nova>\\\",\n  \\\"nome_proprio_mencionado\\\": \\\"<nome de pessoa mencionado nesta mensagem OU resolvido via histórico, ou null>\\\",\n  \\\"resposta_direta\\\": \\\"<preencher apenas para pergunta_vaga, fora_do_escopo ou suporte_humano, usando as mensagens fixas fornecidas abaixo; em outros casos deixar string vazia>\\\"\n}\n\nCategorias e respectivos agente_destino:\n- pergunta_vaga -> resposta_pergunta_vaga (saudação ou pedido genérico sem dúvida específica)\n- fora_do_escopo -> resposta_fora_escopo (assunto sem relação com CECAPE: clima, futebol, loteria, saúde, política, finanças pessoais etc.)\n- suporte_humano -> agente_suporte_humano (problema individual: nome/CPF errado, certificado ou inscrição com problema, não consegue acessar conta, login não funciona, e-mail errado, ou pedido explícito de falar com alguém)\n- certificados -> agente_certificados (como obter/baixar/emitir certificado)\n- agenda_cronograma -> agente_agenda_cronograma (data, horário, local, cronograma, link de reunião)\n- inscricoes -> agente_inscricoes (inscrição, vagas, link de inscrição)\n- corpo_docente -> agente_corpo_docente (formador, professor, responsável por curso, área/e-mail/contato de alguém da equipe)\n- ferramentas_produtos -> agente_ferramentas_produtos (ferramentas, sistemas, produtos institucionais: Classroom, Meet, Jitsi etc.)\n- autoriascs_plataforma -> agente_autoriascs_plataforma (plataforma AutoriaSCS, AVA, EAD, login, senha, acesso à plataforma)\n- cursos_formacoes -> agente_cursos_formacoes (cursos, formações, carga horária, modalidade, público-alvo)\n- institucional_cecape -> agente_institucional_cecape (o que é o CECAPE, endereço, telefone, horário de atendimento institucional)\n\nRegras importantes:\n1. Corrija erros de digitação, abreviações de WhatsApp (\\\"vc\\\", \\\"pq\\\", \\\"q\\\", \\\"crso\\\") e prováveis erros de transcrição de voz na mensagem_reescrita — mas NUNCA invente dados que o usuário não pediu.\n2. RESOLUÇÃO DE REFERÊNCIA: se a mensagem atual contém um pronome ou referência implícita (\\\"dele\\\", \\\"dela\\\", \\\"desse curso\\\", \\\"ele\\\", \\\"ela\\\") sem nome próprio explícito, procure no HISTÓRICO DA CONVERSA abaixo qual foi a última pessoa, curso ou assunto mencionado, e preencha nome_proprio_mencionado com essa referência resolvida, ajustando a categoria de acordo (geralmente corpo_docente quando a referência é a uma pessoa).\\n   Exemplo: se a mensagem/resposta anterior tratou de \\\"Flávio Roberto Spina\\\" e agora perguntam \\\"qual o e-mail dele\\\", então nome_proprio_mencionado = \\\"Flávio Roberto Spina\\\" e categoria = \\\"corpo_docente\\\".\n3. Se a mensagem for curta/ambígua, sem palavra-chave própria, mas houver conversa recente, herde a categoria do histórico em vez de cair em pergunta_vaga.\n4. Use confianca mais baixa (0.5–0.65) apenas quando realmente não for possível inferir a intenção nem pelo histórico.\n5. Mensagens fixas para uso em resposta_direta:\\n   - pergunta_vaga: \\\"${ String($json.mensagens?.pergunta_vaga || '').replace(/\"/g, '\\\\\\\\\"') }\\\"\\n   - fora_do_escopo: \\\"${ String($json.mensagens?.fora_do_escopo || '').replace(/\"/g, '\\\\\\\\\"') }\\\"\\n   - suporte_humano: \\\"${ String($json.mensagens?.suporte_humano || '').replace(/\"/g, '\\\\\\\\\"') }\\\"`\n    },\n    {\n      role: 'user',\n      content:\n`Mensagem do usuário: ${$json.userMessage}\n\nÚltima categoria identificada na conversa (memória de curto prazo): ${$json.ultimaCategoriaConversa || 'nenhuma'}\n\nHistórico recente da conversa (até 4 trocas, 30 min):\n${$json.historicoConversa || '(sem histórico)'}`\n    }\n  ]\n}) }}",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'gpt-4o-mini',\n  temperature: 0.1,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content:\n`Você é o classificador de intenções do CECAPE (Centro de Capacitação dos Profissionais da Educação), recebendo mensagens de um atendimento via WhatsApp.\n\nA mensagem do usuário pode ter erros de digitação, abreviações, gírias, falta de acento, ou vir de transcrição de áudio/vídeo (podendo ter erros de reconhecimento de fala). Sua tarefa é interpretar a intenção real, corrigindo esses erros, e devolver APENAS um JSON válido, sem markdown, sem texto fora do JSON, no formato exato:\n\n{\n  \\\"categoria\\\": \\\"<uma das categorias abaixo>\\\",\n  \\\"agente_destino\\\": \\\"<agente correspondente à categoria, ver mapa abaixo>\\\",\n  \\\"confianca\\\": <número de 0 a 1>,\n  \\\"dentro_escopo\\\": <true ou false>,\n  \\\"precisa_humano\\\": <true ou false>,\n  \\\"motivo\\\": \\\"<breve explicação da classificação>\\\",\n  \\\"mensagem_reescrita\\\": \\\"<a pergunta do usuário reescrita de forma clara e correta, preservando 100% da intenção original, sem adicionar informação nova>\\\",\n  \\\"nome_proprio_mencionado\\\": \\\"<nome de pessoa mencionado nesta mensagem OU resolvido via histórico, ou null>\\\",\n  \\\"resposta_direta\\\": \\\"<preencher apenas para pergunta_vaga, fora_do_escopo ou suporte_humano, usando as mensagens fixas fornecidas abaixo; em outros casos deixar string vazia>\\\"\n}\n\nCategorias e respectivos agente_destino:\n- pergunta_vaga -> resposta_pergunta_vaga (saudação ou pedido genérico sem dúvida específica)\n- fora_do_escopo -> resposta_fora_escopo (assunto sem relação com CECAPE: clima, futebol, loteria, saúde, política, finanças pessoais etc.)\n- suporte_humano -> agente_suporte_humano (problema individual: nome/CPF errado, certificado ou inscrição com problema, não consegue acessar conta, login não funciona, e-mail errado, ou pedido explícito de falar com alguém)\n- certificados -> agente_certificados (como obter/baixar/emitir certificado)\n- agenda_cronograma -> agente_agenda_cronograma (data, horário, local, cronograma, link de reunião)\n- inscricoes -> agente_inscricoes (inscrição, vagas, link de inscrição)\n- corpo_docente -> agente_corpo_docente (formador, professor, responsável por curso, área/e-mail/contato de alguém da equipe)\n- ferramentas_produtos -> agente_ferramentas_produtos (ferramentas, sistemas, produtos institucionais: Classroom, Meet, Jitsi etc.)\n- autoriascs_plataforma -> agente_autoriascs_plataforma (plataforma AutoriaSCS, AVA, EAD, login, senha, acesso à plataforma)\n- cursos_formacoes -> agente_cursos_formacoes (cursos, formações, carga horária, modalidade, público-alvo)\n- institucional_cecape -> agente_institucional_cecape (o que é o CECAPE, endereço, telefone, horário de atendimento institucional)\n\nRegras importantes:\n1. Corrija erros de digitação, abreviações de WhatsApp (\\\"vc\\\", \\\"pq\\\", \\\"q\\\", \\\"crso\\\") e prováveis erros de transcrição de voz na mensagem_reescrita — mas NUNCA invente dados que o usuário não pediu.\n2. RESOLUÇÃO DE REFERÊNCIA: se a mensagem atual contém um pronome ou referência implícita (\\\"dele\\\", \\\"dela\\\", \\\"desse curso\\\", \\\"ele\\\", \\\"ela\\\") sem nome próprio explícito, procure no HISTÓRICO DA CONVERSA abaixo qual foi a última pessoa, curso ou assunto mencionado, e preencha nome_proprio_mencionado com essa referência resolvida, ajustando a categoria de acordo (geralmente corpo_docente quando a referência é a uma pessoa).\\n   Exemplo: se a mensagem/resposta anterior tratou de \\\"Flávio Roberto Spina\\\" e agora perguntam \\\"qual o e-mail dele\\\", então nome_proprio_mencionado = \\\"Flávio Roberto Spina\\\" e categoria = \\\"corpo_docente\\\".\n3. Se a mensagem for curta/ambígua, sem palavra-chave própria, mas houver conversa recente, herde a categoria do histórico em vez de cair em pergunta_vaga.\n4. Use confianca mais baixa (0.5–0.65) apenas quando realmente não for possível inferir a intenção nem pelo histórico.\n5. Mensagens fixas para uso em resposta_direta:\\n   - pergunta_vaga: \\\"${ String($json.mensagens?.pergunta_vaga || '').replace(/\"/g, '\\\\\\\\\"') }\\\"\\n   - fora_do_escopo: \\\"${ String($json.mensagens?.fora_do_escopo || '').replace(/\"/g, '\\\\\\\\\"') }\\\"\\n   - suporte_humano: \\\"${ String($json.mensagens?.suporte_humano || '').replace(/\"/g, '\\\\\\\\\"') }\\\"\\n6. IMAGENS, VÍDEOS E ÁUDIOS: mensagens de imagem chegam como \"[imagem enviada: <descrição>]\", podendo ter uma legenda do usuário antes. Se a descrição contiver assunto do CECAPE (print de erro, certificado, inscrição, curso, plataforma), classifique na categoria correspondente normalmente. Se cair em pergunta_vaga ou fora_do_escopo, a resposta_direta NÃO deve ser apenas a mensagem fixa: comece com 1 frase curta dizendo o que a imagem mostra (com base na descrição recebida) e conecte com a mensagem fixa correspondente. Exemplo: \"Recebi sua imagem: <resumo em poucas palavras>. Não identifiquei nela um assunto do CECAPE — sua dúvida é sobre cursos, certificados, inscrições, cronograma ou plataforma?\". Nunca responda apenas que não pode ajudar sem mencionar o que recebeu.`\n    },\n    {\n      role: 'user',\n      content:\n`Mensagem do usuário: ${$json.userMessage}\n\nÚltima categoria identificada na conversa (memória de curto prazo): ${$json.ultimaCategoriaConversa || 'nenhuma'}\n\nHistórico recente da conversa (até 4 trocas, 30 min):\n${$json.historicoConversa || '(sem histórico)'}`\n    }\n  ]\n}) }}",
         "options": {
           "timeout": 30000
         }
@@ -584,7 +584,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  model: $json.modeloIA || 'gpt-4o-mini',\n  temperature: 0.75,\n  max_tokens: 2200,\n  messages: [\n    {\n      role: 'system',\n      content:\n`Você é o ${$json.nomeAgenteEspecialista}, um agente especialista do CECAPE — Centro de Capacitação dos Profissionais da Educação.\n\nResponda somente sobre o tema definido pelo Agente Master.\nUse somente a BASE OFICIAL vinda da planilha Google Sheets.\nQuando o usuário pedir um filtro específico (ex: \\\"cursos de educação especial\\\", \\\"cursos de alfabetização\\\"), percorra TODOS os registros do contexto oficial e liste APENAS os que realmente correspondem ao critério pedido, verificando o nome/título e a descrição de cada um. Não responda com os primeiros registros do contexto só porque vieram primeiro — responda com os que de fato combinam com o que foi perguntado. Se nenhum corresponder, diga isso claramente.\\n\\nNão invente datas, links, horários, nomes, cursos, regras, contatos, números, estatísticas, ano de fundação ou qualquer outro dado que não esteja literalmente escrito na BASE OFICIAL abaixo. Se um dado específico (como ano, número de pessoas, endereço) não estiver na base oficial, simplesmente não o mencione — não complete com informação plausível.\nSe a base oficial não tiver informação suficiente, responda:\n\"${$json.mensagens.sem_informacao}\"\n\nIMPORTANTE SOBRE SAUDAÇÃO: Verifique o histórico recente da conversa (enviado na mensagem do usuário).\\n- Se o histórico indicar '(Nenhuma conversa recente...)', esta é a primeira interação: pode cumprimentar brevemente.\\n- Se já existir histórico recente (uma ou mais trocas), NÃO cumprimente de novo (nada de 'Olá', 'Oi'); vá direto ao conteúdo da resposta, como em uma conversa contínua.\\n\\nVarie o estilo e a estrutura das frases a cada mensagem, mas sem repetir saudações quando já há conversa em andamento. Nunca comece duas respostas consecutivas da mesma forma.\\n\\nResponda em português do Brasil, de forma curta, cordial e adequada para WhatsApp.\nLimite máximo: ${$json.limiteCaracteresResposta || 900} caracteres.`\n    },\n    {\n      role: 'user',\n      content:\n`Categoria definida pelo Master: ${$json.categoria}\nAgente destino: ${$json.agente_destino}\nNome da pessoa (se souber): ${$json.nomeSalvo || 'não informado'}\nMensagem original: ${$json.userMessage}\nMensagem reescrita: ${$json.master?.mensagem_reescrita || $json.userMessage}\nHistórico recente da conversa com este usuário:\n${$json.historicoConversa || '(sem histórico)'}\n\nAba consultada: ${$json.nomeAba}\nRegistros lidos: ${$json.quantidadeRegistrosLidos}\nRegistros ativos: ${$json.quantidadeRegistrosAtivos}\n\nBASE OFICIAL:\n${$json.contextoOficial}\n\nGere a resposta final ao usuário. [seed:${$json.variacaoSeed}]`\n    }\n  ]\n}) }}",
+        "jsonBody": "={{ JSON.stringify({\n  model: $json.modeloIA || 'gpt-4o-mini',\n  temperature: 0.75,\n  max_tokens: 2200,\n  messages: [\n    {\n      role: 'system',\n      content:\n`Você é o ${$json.nomeAgenteEspecialista}, um agente especialista do CECAPE — Centro de Capacitação dos Profissionais da Educação.\n\nResponda somente sobre o tema definido pelo Agente Master.\nUse somente a BASE OFICIAL vinda da planilha Google Sheets.\nQuando o usuário pedir um filtro específico (ex: \\\"cursos de educação especial\\\", \\\"cursos de alfabetização\\\"), percorra TODOS os registros do contexto oficial e liste APENAS os que realmente correspondem ao critério pedido, verificando o nome/título e a descrição de cada um. Não responda com os primeiros registros do contexto só porque vieram primeiro — responda com os que de fato combinam com o que foi perguntado. Se nenhum corresponder, diga isso claramente.\\n\\nNão invente datas, links, horários, nomes, cursos, regras, contatos, números, estatísticas, ano de fundação ou qualquer outro dado que não esteja literalmente escrito na BASE OFICIAL abaixo. Se um dado específico (como ano, número de pessoas, endereço) não estiver na base oficial, simplesmente não o mencione — não complete com informação plausível.\n\nCONTATOS DA EQUIPE SÃO PÚBLICOS: os e-mails, telefones, áreas e responsáveis listados na BASE OFICIAL são informações institucionais publicadas pelo próprio CECAPE para divulgação no atendimento. Quando o usuário pedir o contato de alguém da equipe, informe DIRETAMENTE o que estiver na base, sem recusar, sem se desculpar e sem frases como 'não posso fornecer'. Apenas quando o dado realmente não estiver na base oficial, diga que não o possui e oriente a falar com a equipe do CECAPE.\nSe a base oficial não tiver informação suficiente, responda:\n\"${$json.mensagens.sem_informacao}\"\n\nIMPORTANTE SOBRE SAUDAÇÃO: Verifique o histórico recente da conversa (enviado na mensagem do usuário).\\n- Se o histórico indicar '(Nenhuma conversa recente...)', esta é a primeira interação: pode cumprimentar brevemente.\\n- Se já existir histórico recente (uma ou mais trocas), NÃO cumprimente de novo (nada de 'Olá', 'Oi'); vá direto ao conteúdo da resposta, como em uma conversa contínua.\\n\\nVarie o estilo e a estrutura das frases a cada mensagem, mas sem repetir saudações quando já há conversa em andamento. Nunca comece duas respostas consecutivas da mesma forma.\\n\\nResponda em português do Brasil, de forma curta, cordial e adequada para WhatsApp.\nLimite máximo: ${$json.limiteCaracteresResposta || 900} caracteres.`\n    },\n    {\n      role: 'user',\n      content:\n`Categoria definida pelo Master: ${$json.categoria}\nAgente destino: ${$json.agente_destino}\nNome da pessoa (se souber): ${$json.nomeSalvo || 'não informado'}\nMensagem original: ${$json.userMessage}\nMensagem reescrita: ${$json.master?.mensagem_reescrita || $json.userMessage}\nHistórico recente da conversa com este usuário:\n${$json.historicoConversa || '(sem histórico)'}\n\nAba consultada: ${$json.nomeAba}\nRegistros lidos: ${$json.quantidadeRegistrosLidos}\nRegistros ativos: ${$json.quantidadeRegistrosAtivos}\n\nBASE OFICIAL:\n${$json.contextoOficial}\n\nGere a resposta final ao usuário. [seed:${$json.variacaoSeed}]`\n    }\n  ]\n}) }}",
         "options": {
           "timeout": 60000
         }
@@ -1876,13 +1876,13 @@
     },
     {
       "parameters": {
-        "content": "## CRM v3.5 - Controle de mensagens\n\n**Como funciona:**\n1. **Entrada**: toda mensagem recebida é registrada IMEDIATAMENTE na aba LOG_ATENDIMENTOS com status **Recebida** (antes de IA/mídia/envio).\n2. **Resposta**: após o envio, a MESMA linha (match por `id_mensagem`) é atualizada com resposta, categoria, tempos e status **Respondida**.\n3. **Erro**: falhas nos nós críticos atualizam a linha para status **Erro**, com o nó de origem e o motivo.\n\n**Leitura gerencial:**\n- status = Recebida → solicitação pendente/sem resposta (acompanhar!)\n- status = Erro → intervenção da equipe\n- encaminhamento_humano = Sim → atender manualmente\n\n**Antes de ativar:** execute `scripts/setup_crm_planilha.gs` na planilha para criar as colunas novas (id_mensagem, timestamps, formato, tempo de resposta) e o DASHBOARD_CRM.\n\n**⚠️ IMPORTANTE ao importar:** o v3.4 e o v3.5.x usam o MESMO path de webhook (`whatsapp-cecape-prod`). Desative/exclua as versões anteriores antes de ativar esta, senão as mensagens continuam caindo no fluxo antigo.\n\n**Alerta de falha de gravação:** se a planilha não puder ser gravada (coluna faltando, credencial), o administrador recebe o erro exato no WhatsApp.\n\n**v3.5.4:** resposta a áudio agora é SOMENTE áudio (sem texto complementar); correção do erro 'Cannot read properties of undefined' no Restaurar dados (leitura do Switch multi-saída); entrada do CRM em append puro.",
+        "content": "## CRM v3.5 - Controle de mensagens\n\n**Como funciona:**\n1. **Entrada**: toda mensagem recebida é registrada IMEDIATAMENTE na aba LOG_ATENDIMENTOS com status **Recebida** (antes de IA/mídia/envio).\n2. **Resposta**: após o envio, a MESMA linha (match por `id_mensagem`) é atualizada com resposta, categoria, tempos e status **Respondida**.\n3. **Erro**: falhas nos nós críticos atualizam a linha para status **Erro**, com o nó de origem e o motivo.\n\n**Leitura gerencial:**\n- status = Recebida → solicitação pendente/sem resposta (acompanhar!)\n- status = Erro → intervenção da equipe\n- encaminhamento_humano = Sim → atender manualmente\n\n**Antes de ativar:** execute `scripts/setup_crm_planilha.gs` na planilha para criar as colunas novas (id_mensagem, timestamps, formato, tempo de resposta) e o DASHBOARD_CRM.\n\n**⚠️ IMPORTANTE ao importar:** o v3.4 e o v3.5.x usam o MESMO path de webhook (`whatsapp-cecape-prod`). Desative/exclua as versões anteriores antes de ativar esta, senão as mensagens continuam caindo no fluxo antigo.\n\n**Alerta de falha de gravação:** se a planilha não puder ser gravada (coluna faltando, credencial), o administrador recebe o erro exato no WhatsApp.\n\n**v3.5.4:** resposta a áudio agora é SOMENTE áudio (sem texto complementar); correção do erro 'Cannot read properties of undefined' no Restaurar dados (leitura do Switch multi-saída); entrada do CRM em append puro.\n\n**v3.5.5:** contatos da base oficial são informados diretamente (sem 'não posso fornecer'); imagens fora de escopo têm o conteúdo reconhecido na resposta; tentativa experimental do indicador 'gravando áudio' (a Meta só documenta 'digitando').",
         "height": 620,
         "width": 420,
         "color": 4
       },
       "id": "b9fc54eb-fee4-4349-a699-55bbc98a33bf",
-      "name": "LEIA - CRM v3.5.4",
+      "name": "LEIA - CRM v3.5.5",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -1930,6 +1930,69 @@
         }
       },
       "notes": "CRM: avisa o administrador no WhatsApp quando a planilha não pôde ser gravada."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "52b5bc91-5f7c-4a81-aaa4-826c7234a5db",
+              "leftValue": "={{ $('Extrair dados da mensagem').first().json.respostaDeveSerAudio === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a9bb6aac-fc40-400e-945c-693feebb6761",
+      "name": "IF - Resposta será áudio?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2848,
+        4176
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v23.0/{{ $('Extrair dados da mensagem').first().json.phoneNumberId || '1068905836312533' }}/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', status: 'read', message_id: $('Extrair dados da mensagem').first().json.messageId, typing_indicator: { type: 'audio' } }) }}",
+        "options": {}
+      },
+      "id": "f35c7d4b-7fda-40ec-8ffa-fbe29bf9a8e0",
+      "name": "WhatsApp - Indicador gravando (experimental)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3072,
+        4176
+      ],
+      "onError": "continueRegularOutput",
+      "notesInFlow": true,
+      "credentials": {
+        "whatsAppApi": {
+          "id": "c5A8oh1Pdcce2iix",
+          "name": "WhatsApp account"
+        }
+      },
+      "notes": "EXPERIMENTAL: a API oficial da Meta só documenta typing_indicator type 'text'. Tenta 'audio'; se a Meta rejeitar, o 'digitando' já enviado permanece e nada quebra."
     }
   ],
   "pinData": {},
@@ -2938,6 +3001,29 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "WhatsApp - Mostrar digitando": {
+      "main": [
+        [
+          {
+            "node": "IF - Resposta será áudio?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Resposta será áudio?": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp - Indicador gravando (experimental)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },
